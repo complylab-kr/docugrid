@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DocuGrid — Digital bank statements &amp; PDF invoices to Google Sheets</title>
+<meta name="description" content="DocuGrid is a Google Sheets add-on that turns digital bank statements and PDF invoices (text-based PDFs) into clean rows inside your own Google account. No uploads, no AI service. Free 20 documents a month.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233a2ea8'/%3E%3Cpath d='M9 7.5h9.2L22.5 11.8V24.5H9z' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M18 7.8v4.2h4.3' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3Cg stroke='%23f0a12a' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M11.5 16.5h8M11.5 19.8h8M11.5 23h8M15.5 15v9.5'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f5f6fa; --surface:#ffffff; --surface-2:#fafbfd;
+    --ink:#171a2b; --ink-2:#3c4257; --muted:#6a7288;
+    --line:#dfe2ec; --line-2:#eef0f6;
+    --brand:#3a2ea8; --brand-2:#2c2287; --brand-soft:#ece9fb; --brand-ink:#241c6e;
+    --accent:#e08a12; --accent-soft:#fdf2df; --accent-ink:#7a4a05;
+    --ok:#0f6f5d; --ok-soft:#e2f4ef;
+    --radius:14px; --radius-sm:9px;
+    --shadow:0 1px 2px rgba(23,26,43,.05), 0 10px 30px rgba(23,26,43,.07);
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--bg);line-height:1.58;-webkit-font-smoothing:antialiased;font-size:16px}
+  h1,h2,h3{margin:0 0 .4em;line-height:1.18;letter-spacing:-.02em}
+  h1{font-size:clamp(2rem,4.4vw,3.15rem);font-weight:760}
+  h2{font-size:clamp(1.5rem,2.8vw,2.1rem);font-weight:740}
+  h3{font-size:1.1rem;font-weight:700}
+  p{margin:0 0 1em}
+  a{color:var(--brand)}
+  code{font-family:var(--mono);font-size:.9em;background:#fff;border:1px solid var(--line);padding:1px 6px;border-radius:6px}
+  .container{max-width:1100px;margin:0 auto;padding:0 22px}
+  .muted{color:var(--muted)}
+  .skip{position:absolute;left:-999px;top:0;background:var(--brand);color:#fff;padding:10px 14px;border-radius:0 0 8px 0;z-index:100}
+  .skip:focus{left:0}
+  :focus-visible{outline:3px solid rgba(58,46,168,.4);outline-offset:2px;border-radius:6px}
+
+  /* top bar */
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(245,246,250,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .topbar-inner{display:flex;align-items:center;gap:22px;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:760;font-size:1.15rem;letter-spacing:-.02em}
+  .brand svg{display:block}
+  .brand .brand-tag{font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--accent-soft);color:var(--accent-ink);padding:3px 7px;border-radius:99px}
+  .nav{display:flex;gap:20px;margin-left:auto;align-items:center}
+  .nav a{color:var(--ink-2);text-decoration:none;font-size:.94rem;font-weight:560}
+  .nav a:hover{color:var(--brand)}
+  .nav .nav-cta{background:var(--brand);color:#fff;padding:8px 15px;border-radius:99px;font-weight:650}
+  .nav .nav-cta:hover{color:#fff;background:var(--brand-2)}
+  @media (max-width:820px){.nav a:not(.nav-cta){display:none}}
+
+  /* hero */
+  .hero{padding:60px 0 44px;background:
+      radial-gradient(1000px 460px at 85% -15%, rgba(58,46,168,.12), transparent 60%),
+      radial-gradient(680px 360px at -8% 35%, rgba(224,138,18,.10), transparent 60%)}
+  .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:42px;align-items:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-ink);background:var(--brand-soft);padding:6px 11px;border-radius:99px;margin-bottom:16px}
+  .hero .lede{font-size:1.12rem;color:var(--ink-2);max-width:56ch}
+  .notice{display:flex;gap:10px;align-items:flex-start;background:var(--accent-soft);border:1px solid #f2d39d;color:var(--accent-ink);border-radius:10px;padding:10px 14px;font-size:.92rem;font-weight:600;margin:0 0 18px;max-width:56ch}
+  .notice svg{flex:none;margin-top:2px}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 20px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:99px;font-weight:680;text-decoration:none;font-size:.98rem;border:1.5px solid transparent;transition:transform .12s ease, box-shadow .12s ease}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-primary{background:var(--brand);color:#fff;box-shadow:0 6px 18px rgba(58,46,168,.25)}
+  .btn-primary:hover{background:var(--brand-2);color:#fff}
+  .btn-secondary{background:#fff;color:var(--ink);border-color:var(--line)}
+  .btn-secondary:hover{border-color:var(--brand);color:var(--brand)}
+  .btn-block{display:flex;width:100%}
+  .trust-row{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-wrap:wrap;gap:10px 22px;font-size:.9rem;color:var(--ink-2)}
+  .trust-row li{display:flex;align-items:center;gap:7px}
+  .hero-art svg{width:100%;height:auto;max-width:460px;display:block;filter:drop-shadow(0 18px 34px rgba(23,26,43,.12))}
+  @media (max-width:860px){.hero-grid{grid-template-columns:1fr}.hero-art{display:none}}
+
+  /* sections */
+  section.block{padding:52px 0 12px}
+  .section-head{max-width:70ch;margin-bottom:26px}
+  .section-head p{color:var(--ink-2)}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 22px 18px;box-shadow:0 1px 2px rgba(23,26,43,.04)}
+  .card .step{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:var(--brand-soft);color:var(--brand-ink);font-weight:760;margin-bottom:12px}
+  .card p{color:var(--ink-2);font-size:.95rem;margin:0}
+  .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .feat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .feat h3{display:flex;align-items:center;gap:9px}
+  .feat h3 svg{flex:none}
+  .feat p{color:var(--ink-2);font-size:.94rem;margin:0}
+  @media (max-width:860px){.cards,.feat-grid{grid-template-columns:1fr}}
+
+  .support-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .panel{border-radius:var(--radius);padding:20px 22px;border:1px solid var(--line);background:var(--surface)}
+  .panel h3{margin-bottom:8px}
+  .panel ul{margin:0;padding-left:20px;color:var(--ink-2);font-size:.95rem}
+  .panel li{margin-bottom:5px}
+  .panel.no{background:#fff8f6;border-color:#f3cfc6}
+  .panel.no h3{color:#96331f}
+  @media (max-width:860px){.support-grid{grid-template-columns:1fr}}
+
+  /* pricing */
+  .plans{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:stretch}
+  .plan{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 20px;display:flex;flex-direction:column}
+  .plan.featured{border:2px solid var(--brand);box-shadow:var(--shadow);position:relative}
+  .plan .tag{position:absolute;top:-12px;left:20px;background:var(--brand);color:#fff;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:99px}
+  .plan h3{margin:0 0 2px;font-size:1.02rem}
+  .price{font-size:1.9rem;font-weight:770;letter-spacing:-.03em;margin:6px 0 2px}
+  .price small{font-size:.82rem;font-weight:600;color:var(--muted);letter-spacing:0}
+  .plan .sub{font-size:.86rem;color:var(--muted);min-height:2.6em;margin:0 0 12px}
+  .plan ul{list-style:none;padding:0;margin:0 0 18px;font-size:.9rem;color:var(--ink-2);flex:1}
+  .plan li{padding-left:20px;position:relative;margin-bottom:6px}
+  .plan li::before{content:"";position:absolute;left:2px;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--brand-soft);border:2px solid var(--brand)}
+  .plan.free{background:var(--surface-2)}
+  .fineprint{font-size:.86rem;color:var(--muted);margin-top:16px}
+  @media (max-width:980px){.plans{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:560px){.plans{grid-template-columns:1fr}}
+
+  /* faq */
+  .faq{display:grid;grid-template-columns:1fr 1fr;gap:0 30px}
+  .faq details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:12px}
+  .faq summary{font-weight:680;cursor:pointer;color:var(--ink);list-style:none;display:flex;justify-content:space-between;gap:14px;align-items:center}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";font-size:1.25rem;font-weight:600;color:var(--brand);line-height:1}
+  .faq details[open] summary::after{content:"−"}
+  .faq details p{margin:10px 0 2px;color:var(--ink-2);font-size:.94rem}
+  @media (max-width:860px){.faq{grid-template-columns:1fr}}
+
+  .cta-band{margin:56px 0 30px;background:linear-gradient(135deg,var(--brand) 0%,var(--brand-2) 100%);color:#fff;border-radius:18px;padding:36px 34px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .cta-band h2{margin:0 0 4px;color:#fff}
+  .cta-band p{margin:0;color:#ddd8ff;max-width:52ch}
+  .cta-band .btn{background:#fff;color:var(--brand-ink)}
+  .cta-band .btn:hover{background:var(--brand-soft)}
+
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:30px 0 46px;font-size:.86rem;color:var(--muted)}
+  footer.site .legal{max-width:80ch}
+  footer.site .links{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px 18px}
+  footer.site a{color:var(--brand);text-decoration:none}
+  footer.site a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="#top" aria-label="DocuGrid home">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#3a2ea8"/>
+        <path d="M9 7.5h9.2L22.5 11.8V24.5H9z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M18 7.8v4.2h4.3" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+        <g stroke="#f0a12a" stroke-width="1.8" stroke-linecap="round">
+          <path d="M11.5 16.5h8M11.5 19.8h8M11.5 23h8M15.5 15v9.5"/>
+        </g>
+      </svg>
+      DocuGrid
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a class="nav-cta" href="#pricing">Get DocuGrid</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="1.5" y="1.5" width="11" height="11" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.5 5.5h11M5.5 1.5v11" stroke="currentColor" stroke-width="1.6"/></svg>
+          Google Sheets™ add-on · by Cuecove Studio
+        </span>
+        <h1>Digital bank statements &amp; PDF invoices <span style="color:var(--brand)">→</span> Google Sheets.</h1>
+        <p class="lede">DocuGrid turns your monthly bank and credit card statement PDFs and vendor invoices into clean rows in your Google Sheet — dates as real dates, amounts as real numbers. Everything runs inside your own Google account: no uploads, no servers, no AI service.</p>
+        <p class="notice">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.6v4.2M8 11.1v.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span>Text-based PDFs only — no scanned paper, no OCR, no phone photos.</span>
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#pricing">See pricing &amp; plans
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn btn-secondary" href="#how">How it works</a>
+        </div>
+        <ul class="trust-row">
+          <li><svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><rect x="2.5" y="6.5" width="10" height="7" rx="1.6" fill="none" stroke="#0f6f5d" stroke-width="1.5"/><path d="M5 6.5V4.6a2.5 2.5 0 0 1 5 0v1.9" fill="none" stroke="#0f6f5d" stroke-width="1.5"/></svg>Stays in your Google account — nothing uploaded</li>
+          <li><svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><path d="M2.5 7.5 6 11l6.5-6.7" fill="none" stroke="#0f6f5d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Free: 20 documents every month</li>
+          <li><svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><path d="M7.5 1.8 12.4 3.7v3.6c0 3-2 5.1-4.9 6-2.9-.9-4.9-3-4.9-6V3.7z" fill="none" stroke="#0f6f5d" stroke-width="1.4" stroke-linejoin="round"/></svg>No OCR · no AI model · deterministic parser</li>
+        </ul>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 460 360" role="img">
+          <defs>
+            <linearGradient id="docg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef0fb"/>
+            </linearGradient>
+            <linearGradient id="sheetg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e7e4fb"/>
+            </linearGradient>
+          </defs>
+          <!-- PDF document -->
+          <g transform="translate(18 46) rotate(-4)">
+            <rect x="0" y="0" width="172" height="236" rx="12" fill="url(#docg)" stroke="#dfe2ec"/>
+            <path d="M128 18h22l14 14v30h-36z" fill="#f7f7fc" stroke="#dfe2ec"/>
+            <rect x="18" y="22" width="86" height="10" rx="5" fill="#171a2b" opacity=".72"/>
+            <rect x="18" y="40" width="58" height="7" rx="3.5" fill="#171a2b" opacity=".28"/>
+            <rect x="18" y="66" width="136" height="1.5" fill="#171a2b" opacity=".14"/>
+            <g fill="#171a2b" opacity=".3">
+              <rect x="18" y="82" width="40" height="7" rx="3.5"/><rect x="64" y="82" width="42" height="7" rx="3.5"/><rect x="112" y="82" width="40" height="7" rx="3.5"/>
+              <rect x="18" y="102" width="46" height="7" rx="3.5"/><rect x="64" y="102" width="36" height="7" rx="3.5"/><rect x="112" y="102" width="40" height="7" rx="3.5"/>
+              <rect x="18" y="122" width="38" height="7" rx="3.5"/><rect x="64" y="122" width="44" height="7" rx="3.5"/><rect x="112" y="122" width="40" height="7" rx="3.5"/>
+              <rect x="18" y="142" width="44" height="7" rx="3.5"/><rect x="64" y="142" width="38" height="7" rx="3.5"/><rect x="112" y="142" width="40" height="7" rx="3.5"/>
+              <rect x="18" y="162" width="40" height="7" rx="3.5"/><rect x="64" y="162" width="40" height="7" rx="3.5"/><rect x="112" y="162" width="40" height="7" rx="3.5"/>
+              <rect x="18" y="182" width="36" height="7" rx="3.5"/><rect x="64" y="182" width="42" height="7" rx="3.5"/><rect x="112" y="182" width="40" height="7" rx="3.5"/>
+            </g>
+            <rect x="18" y="204" width="136" height="1.5" fill="#171a2b" opacity=".14"/>
+            <rect x="96" y="214" width="58" height="8" rx="4" fill="#3a2ea8" opacity=".55"/>
+          </g>
+          <!-- Arrow -->
+          <path d="M206 164h44" stroke="#3a2ea8" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 10"/>
+          <path d="M244 152l14 12-14 12" fill="none" stroke="#3a2ea8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Sheet table -->
+          <g transform="translate(262 72) rotate(3)">
+            <rect x="0" y="0" width="186" height="200" rx="12" fill="url(#sheetg)" stroke="#cfcaf2"/>
+            <rect x="0" y="0" width="186" height="34" rx="12" fill="#3a2ea8"/>
+            <rect x="0" y="22" width="186" height="12" fill="#3a2ea8"/>
+            <g fill="#fff" opacity=".9">
+              <rect x="14" y="13" width="40" height="7" rx="3.5"/><rect x="70" y="13" width="46" height="7" rx="3.5"/><rect x="128" y="13" width="42" height="7" rx="3.5"/>
+            </g>
+            <g fill="#3a2ea8" opacity=".18">
+              <rect x="12" y="50" width="44" height="8" rx="4"/><rect x="70" y="50" width="48" height="8" rx="4"/><rect x="130" y="50" width="42" height="8" rx="4"/>
+            </g>
+            <g fill="#3a2ea8" opacity=".11">
+              <rect x="12" y="76" width="40" height="8" rx="4"/><rect x="70" y="76" width="44" height="8" rx="4"/><rect x="130" y="76" width="40" height="8" rx="4"/>
+              <rect x="12" y="102" width="46" height="8" rx="4"/><rect x="70" y="102" width="38" height="8" rx="4"/><rect x="130" y="102" width="40" height="8" rx="4"/>
+              <rect x="12" y="128" width="38" height="8" rx="4"/><rect x="70" y="128" width="46" height="8" rx="4"/><rect x="130" y="128" width="40" height="8" rx="4"/>
+              <rect x="12" y="154" width="42" height="8" rx="4"/><rect x="70" y="154" width="40" height="8" rx="4"/><rect x="130" y="154" width="40" height="8" rx="4"/>
+            </g>
+            <rect x="12" y="176" width="162" height="1.5" fill="#3a2ea8" opacity=".15"/>
+            <rect x="130" y="184" width="42" height="9" rx="4.5" fill="#e08a12" opacity=".7"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="block" id="how">
+    <div class="container">
+      <div class="section-head">
+        <h2>Three steps, inside your own spreadsheet</h2>
+        <p>No sign-up, no separate dashboard and no file upload. Open the sidebar from Google Sheets and insert the rows you reviewed.</p>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <span class="step">1</span>
+          <h3>Open DocuGrid</h3>
+          <p>In Google Sheets choose <code>Extensions ▸ DocuGrid ▸ Open DocuGrid</code>. The sidebar opens next to your sheet.</p>
+        </div>
+        <div class="card">
+          <span class="step">2</span>
+          <h3>Choose a digital PDF</h3>
+          <p>Pick a bank or credit card statement PDF, a vendor or SaaS invoice PDF, or a CSV / TSV / TXT export. PDF text is read in your browser — the file is not uploaded.</p>
+        </div>
+        <div class="card">
+          <span class="step">3</span>
+          <h3>Check the preview, insert</h3>
+          <p>Untick columns you don't need, rename a header if you like, choose a new sheet (recommended) or append, and press <strong>Insert</strong>. One document on the Free plan.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="block" id="features">
+    <div class="container">
+      <div class="section-head">
+        <h2>What DocuGrid does</h2>
+        <p>Built for the documents that arrive every month: digital bank statements and PDF invoices with a selectable text layer.</p>
+      </div>
+      <div class="feat-grid">
+        <div class="feat">
+          <h3>Bank &amp; card statements</h3>
+          <p>One transaction per row — date, description, debit, credit and balance — with dates and amounts converted to real dates and numbers, so <code>SUM</code>, filters and pivot tables work.</p>
+        </div>
+        <div class="feat">
+          <h3>PDF invoices</h3>
+          <p>Vendor, document number, date, due date, currency, subtotal, tax and total — plus line items with quantity, unit price and amount.</p>
+        </div>
+        <div class="feat">
+          <h3>Shape the output</h3>
+          <p>In the preview, untick any column you don't want and edit a header name before inserting. The preview updates as you type.</p>
+        </div>
+        <div class="feat">
+          <h3>Three ways to insert</h3>
+          <p>Document summary (one row per document), Line items (one row per item), or the full table as it appears.</p>
+        </div>
+        <div class="feat">
+          <h3>Undo for every insert</h3>
+          <p>Changed your mind? Undo removes the sheet that was just created or clears the rows that were just appended. Existing cells are never overwritten by default.</p>
+        </div>
+        <div class="feat">
+          <h3>Bonus formats</h3>
+          <p>CSV, TSV and TXT files with the same layouts go through the same preview and insert steps. English-language documents with common layouts work best.</p>
+        </div>
+      </div>
+
+      <div class="support-grid" style="margin-top:22px">
+        <div class="panel">
+          <h3>Supported</h3>
+          <ul>
+            <li>Text-based PDFs: digital PDFs that contain a selectable text layer (bank and credit card statements, vendor and SaaS invoices).</li>
+            <li>CSV, TSV and TXT files with the same layouts, as bonus formats.</li>
+            <li>English-language documents with common statement and invoice layouts.</li>
+          </ul>
+        </div>
+        <div class="panel no">
+          <h3>Not supported in this version</h3>
+          <ul>
+            <li>Scanned paper receipts or phone photos — <strong>text-based PDFs only</strong>. There is no OCR.</li>
+            <li>Scanned image PDFs without a text layer. If a PDF has no text layer, DocuGrid tells you instead of guessing.</li>
+            <li>Korean / CJK PDFs may not extract cleanly (target in v1 is English documents).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="block" id="pricing">
+    <div class="container">
+      <div class="section-head">
+        <h2>Simple pricing</h2>
+        <p>Free gives you every feature with 20 documents a month. Pro removes the monthly limit. Payments are handled by Polar, which is the merchant of record and handles taxes and invoices.</p>
+      </div>
+      <div class="plans">
+        <div class="plan free">
+          <h3>Free</h3>
+          <div class="price">$0</div>
+          <p class="sub">20 documents a month · every feature</p>
+          <ul>
+            <li>All three output modes</li>
+            <li>Column include/exclude &amp; header rename</li>
+            <li>Undo for every insert</li>
+            <li>No account needed</li>
+          </ul>
+          <a class="btn btn-secondary btn-block" href="#how">Start with a Google Sheet</a>
+        </div>
+        <div class="plan featured">
+          <span class="tag">Launch · 14 days</span>
+          <h3>Launch Monthly</h3>
+          <div class="price">$9 <small>/ month</small></div>
+          <p class="sub">Launch price for the first 14 days</p>
+          <ul>
+            <li>Unlimited documents</li>
+            <li>Cancel anytime in the Polar portal</li>
+            <li>License key by email after checkout</li>
+            <li>One key covers one Google account</li>
+          </ul>
+          <a class="btn btn-primary btn-block" href="https://buy.polar.sh/polar_cl_nYDnLnFNttKKTXkkpqGI4yKs1LB5DJAMbj84r3lkLOQ" rel="noopener">Get Launch Monthly — $9</a>
+        </div>
+        <div class="plan">
+          <h3>Pro Monthly</h3>
+          <div class="price">$12 <small>/ month</small></div>
+          <p class="sub">Unlimited documents · cancel anytime</p>
+          <ul>
+            <li>Unlimited documents</li>
+            <li>Cancel anytime in the Polar portal</li>
+            <li>License key by email after checkout</li>
+            <li>One key covers one Google account</li>
+          </ul>
+          <a class="btn btn-secondary btn-block" href="https://buy.polar.sh/polar_cl_4X0Wq5lnmnW8VsciCpXAgnH58wHsIqqNqk12N3EY7iP" rel="noopener">Get Monthly — $12</a>
+        </div>
+        <div class="plan">
+          <h3>Pro Yearly</h3>
+          <div class="price">$59 <small>/ year</small></div>
+          <p class="sub">Save 59% vs monthly · $4.92 / month</p>
+          <ul>
+            <li>Unlimited documents for a year</li>
+            <li>About $4.92 a month</li>
+            <li>License key by email after checkout</li>
+            <li>One key covers one Google account</li>
+          </ul>
+          <a class="btn btn-secondary btn-block" href="https://buy.polar.sh/polar_cl_pSwVnAjCMdRUYbD0LJZbTVn1N9gy2Engo9krz38qTci" rel="noopener">Get Yearly — $59</a>
+        </div>
+      </div>
+      <div class="plans" style="grid-template-columns:1fr; margin-top:16px">
+        <div class="plan" style="flex-direction:row; align-items:center; gap:24px; flex-wrap:wrap; justify-content:space-between">
+          <div style="max-width:62ch">
+            <h3 style="margin:0">Lifetime (Early Bird) — $99 once</h3>
+            <p class="sub" style="min-height:0;margin:4px 0 0">Pay once, remove the 20-documents-per-month limit forever. Early bird — first 20 customers only.</p>
+          </div>
+          <a class="btn btn-primary" href="https://buy.polar.sh/polar_cl_wC40QFkPhwmjbndVw9iicB0SZElHiafahPlcE0tQZzB" rel="noopener">Get Lifetime — $99</a>
+        </div>
+      </div>
+      <p class="fineprint">After checkout you receive a license key (starts with <code>DOCU-</code>). In DocuGrid's sidebar, open <strong>Plan &amp; license</strong>, paste the key and press <strong>Activate</strong>. Manage or cancel your subscription in the <a href="https://polar.sh/cuecove/portal" rel="noopener">Polar customer portal</a>. 14-day refund if you have not used Pro — email <a href="mailto:cuecove.studio@gmail.com">cuecove.studio@gmail.com</a>.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="block" id="faq">
+    <div class="container">
+      <div class="section-head">
+        <h2>Frequently asked questions</h2>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary>Does DocuGrid upload my documents to your servers or to an AI service?</summary>
+          <p>No. Parsing happens inside your browser and your own Google account (Apps Script). Document content is never sent to DocuGrid, to any AI service, or stored on our servers. The only external request is the license-key check with Polar (polar.sh), which sends your license key and our organization id only.</p>
+        </details>
+        <details>
+          <summary>Does it read scanned PDFs or phone photos of receipts?</summary>
+          <p>No. Text-based PDFs only — scanned paper receipts and phone photos are not supported in this version (there is no OCR). DocuGrid reads the selectable text layer already embedded in a digital PDF (bank statements, invoices, tables), plus CSV, TSV and plain text. If a PDF has no text layer, DocuGrid tells you instead of guessing.</p>
+        </details>
+        <details>
+          <summary>Which documents work best?</summary>
+          <p>Digital bank and credit card statement PDFs (monthly statements with a selectable text layer), PDF invoices from vendors and SaaS tools, and CSV/TSV exports from your bank. English-language documents with common labels (Date, Description, Debit, Credit, Balance; Invoice No, Date, Subtotal, Tax, Total) give the best results. Always check the preview before inserting.</p>
+        </details>
+        <details>
+          <summary>What is free, and what does Pro add?</summary>
+          <p>Free includes every feature with a limit of 20 documents per month. Pro removes the monthly limit. Current prices and the launch offer are listed in the <a href="#pricing">pricing section</a>.</p>
+        </details>
+        <details>
+          <summary>How do I activate Pro?</summary>
+          <p>Buy a Pro plan on Polar. You will receive a license key (starts with DOCU-) on the receipt page and in the Polar customer portal. In DocuGrid's sidebar, go to "Plan &amp; license", paste the key, and press Activate. The add-on checks the key with Polar and unlocks unlimited documents for that Google account.</p>
+        </details>
+        <details>
+          <summary>How do I cancel or change my plan?</summary>
+          <p>Use the <a href="https://polar.sh/cuecove/portal" rel="noopener">Polar customer portal</a> or the link in your Polar receipt. You can cancel at any time; access continues until the end of the billing period. When Polar marks the key as revoked or expired, DocuGrid returns to the Free plan the next time it re-checks the license (at most 7 days).</p>
+        </details>
+        <details>
+          <summary>What is the refund policy?</summary>
+          <p>14-day refund if you have not used the Pro feature (no Pro document inserted). Email <a href="mailto:cuecove.studio@gmail.com">cuecove.studio@gmail.com</a> with your order number or use the Polar customer portal.</p>
+        </details>
+        <details>
+          <summary>Does DocuGrid change or delete my existing data?</summary>
+          <p>No. By default, DocuGrid creates a new sheet for the data and never overwrites existing cells. "Append to current sheet" only adds rows below your existing data. "Undo last insert" deletes the sheet that was just created or clears the rows that were just appended.</p>
+        </details>
+        <details>
+          <summary>Which Google permissions does it ask for?</summary>
+          <p>Only what it uses: access to the spreadsheet this add-on is installed in (<code>spreadsheets.currentonly</code>), the Google Drive file you pick with the Google Picker (<code>drive.file</code>), showing the sidebar, calling the Polar license check (<code>script.external_request</code>), and your primary email address to show which account holds the license (<code>userinfo.email</code>).</p>
+        </details>
+        <details>
+          <summary>Does it work in shared or team spreadsheets?</summary>
+          <p>Yes — DocuGrid works on the active spreadsheet only. Each Google account has its own Free counter and its own license key, so a shared sheet used by several people does not share a single quota.</p>
+        </details>
+        <details>
+          <summary>Is this accounting or tax advice? Is DocuGrid affiliated with Google?</summary>
+          <p>No to both. DocuGrid is a document-to-rows tool; it does not give accounting, tax or legal advice and does not verify the accuracy of a document. DocuGrid is an independent add-on — Google Sheets™ and Google Drive™ are trademarks of Google LLC. DocuGrid is not affiliated with or endorsed by Google.</p>
+        </details>
+        <details>
+          <summary>Can I drop columns or rename headers before inserting?</summary>
+          <p>Yes. In the Step 2 preview, every column has a checkbox and an editable header name. Untick a column to leave it out, or type a new header name — the preview updates as you type. Renamed headers are written as plain text, and values that begin with a formula character are prefixed with an apostrophe so they stay text.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <section class="cta-band">
+      <div>
+        <h2>Stop retyping bank statements.</h2>
+        <p>Install DocuGrid from Google Workspace Marketplace once it is live — or start with the Free plan. 20 documents a month, every feature.</p>
+      </div>
+      <a class="btn" href="#pricing">See plans</a>
+    </section>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="container">
+    <p class="legal">The use of information received from Google Workspace scopes will adhere to the Google User Data Policy, including the Limited Use requirements.<br>
+    Google Sheets™ and Google Drive™ are trademarks of Google LLC. DocuGrid is not affiliated with or endorsed by Google.</p>
+    <div class="links">
+      <a href="index.html">Home</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="mailto:cuecove.studio@gmail.com">cuecove.studio@gmail.com</a>
+      <span>© 2026 Cuecove Studio</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
