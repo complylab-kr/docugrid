@@ -60,7 +60,7 @@
   DocuGrid ("DocuGrid", "we", "us") is an independent Google Sheets™ add-on operated by <strong>Cuecove Studio</strong>, 69 Deokso-ro 97beon-gil, Wabu-eup, Namyangju-si, Gyeonggi-do 12208, Republic of Korea. Contact: <a href="mailto:cuecove.studio@gmail.com">cuecove.studio@gmail.com</a>.</p>
 
   <p><strong>The short version</strong><br>
-  DocuGrid turns the documents you choose into rows in your own Google Sheets™ spreadsheet. Your documents are processed inside your browser and your own Google account. We do not receive your documents, we do not store them on our servers, and we do not send them to any AI service. The only external request DocuGrid makes is a license-key validation with Polar (polar.sh), which sends your license key and our Polar organization ID only.</p>
+  DocuGrid turns the documents you choose into rows in your own Google Sheets™ spreadsheet. Your documents are processed inside your browser and your own Google account. We do not receive your documents, we do not store them on our servers, and we do not send them to any AI service. External requests are limited to two HTTPS endpoints: a license-key validation with Polar (polar.sh), which sends your license key and our Polar organization ID only; and reading the single Google Drive™ file you select with the Google Picker.</p>
 
   <h2>1. Data we process</h2>
   <table>
@@ -107,7 +107,7 @@
     <li><code>https://www.googleapis.com/auth/spreadsheets.currentonly</code> — to read and write the spreadsheet where DocuGrid is installed (and only that spreadsheet).</li>
     <li><code>https://www.googleapis.com/auth/drive.file</code> — only if you use "Choose from Google Drive™": access to the single file you pick with Google Picker.</li>
     <li><code>https://www.googleapis.com/auth/script.container.ui</code> — to show the DocuGrid sidebar.</li>
-    <li><code>https://www.googleapis.com/auth/script.external_request</code> — to call the Polar license-key validation endpoint (<code>https://api.polar.sh/</code>).</li>
+    <li><code>https://www.googleapis.com/auth/script.external_request</code> — to call the Polar license-key validation endpoint (<code>https://api.polar.sh/</code>) and, only when you use "Choose from Google Drive™", to read the single file you select via the Google Drive™ REST API (<code>https://www.googleapis.com/drive/v3/files/{id}?alt=media</code>).</li>
     <li><code>https://www.googleapis.com/auth/userinfo.email</code> — to show which Google account holds the license.</li>
   </ul>
 
@@ -133,7 +133,7 @@
   <p>Depending on where you live (e.g., the EEA under GDPR, California under CCPA/CPRA, Korea under the Personal Information Protection Act), you may have the right to access, correct, delete, restrict or object to processing of your personal data, and to data portability. Because we do not hold your documents or spreadsheet data, most requests concern support emails or license records held by Polar — contact us at <a href="mailto:cuecove.studio@gmail.com">cuecove.studio@gmail.com</a> and we will help or direct you to Polar. You may also lodge a complaint with your local data protection authority.</p>
 
   <h2>7. Security</h2>
-  <p>DocuGrid uses HTTPS for its only external request and relies on Google's security for Apps Script and Google Sheets™. No method of transmission or storage is 100% secure.</p>
+  <p>DocuGrid uses HTTPS for its external requests and relies on Google's security for Apps Script and Google Sheets™. No method of transmission or storage is 100% secure.</p>
 
   <h2>8. Children</h2>
   <p>DocuGrid is a business tool and is not directed to children under 16.</p>
