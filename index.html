@@ -58,6 +58,8 @@
   .hero .lede{font-size:1.12rem;color:var(--ink-2);max-width:56ch}
   .notice{display:flex;gap:10px;align-items:flex-start;background:var(--accent-soft);border:1px solid #f2d39d;color:var(--accent-ink);border-radius:10px;padding:10px 14px;font-size:.92rem;font-weight:600;margin:0 0 18px;max-width:56ch}
   .notice svg{flex:none;margin-top:2px}
+  .review-banner{display:flex;gap:11px;align-items:flex-start;background:var(--accent-soft);border:1.5px solid #e9b85e;color:var(--accent-ink);border-radius:12px;padding:13px 16px;font-size:.96rem;font-weight:650;margin:0 0 24px}
+  .review-banner svg{flex:none;margin-top:2px}
   .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 20px}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:99px;font-weight:680;text-decoration:none;font-size:.98rem;border:1.5px solid transparent;transition:transform .12s ease, box-shadow .12s ease}
   .btn:hover{transform:translateY(-1px)}
@@ -333,6 +335,10 @@
         <h2>Simple pricing</h2>
         <p>Free gives you every feature with 20 documents a month. Pro removes the monthly limit. Payments are handled by Polar, which is the merchant of record and handles taxes and invoices.</p>
       </div>
+      <p class="review-banner" role="note">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.6v4.2M8 11.1v.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>Pending Google Workspace™ Marketplace review — checkout opens right after approval. Join the waitlist to be notified first.</span>
+      </p>
       <div class="plans">
         <div class="plan free">
           <h3>Free</h3>
@@ -345,6 +351,7 @@
             <li>No account needed</li>
           </ul>
           <a class="btn btn-secondary btn-block" href="#how">Start with the Free plan</a>
+          <p class="fineprint" style="margin:10px 0 0;text-align:center">Free plan opens after Google approval.</p>
         </div>
         <div class="plan featured">
           <span class="tag">Launch · 14 days</span>
@@ -357,7 +364,7 @@
             <li>License key by email after checkout</li>
             <li>One key covers one Google account</li>
           </ul>
-          <a class="btn btn-primary btn-block" href="https://buy.polar.sh/polar_cl_nYDnLnFNttKKTXkkpqGI4yKs1LB5DJAMbj84r3lkLOQ" rel="noopener">Get Launch Monthly — $9</a>
+          <a class="btn btn-primary btn-block" href="mailto:cuecove.studio@gmail.com?subject=DocuGrid%20Early%20Access%20Waitlist">Join waitlist — $9/mo</a>
         </div>
         <div class="plan">
           <h3>Pro Monthly</h3>
@@ -369,7 +376,7 @@
             <li>License key by email after checkout</li>
             <li>One key covers one Google account</li>
           </ul>
-          <a class="btn btn-secondary btn-block" href="https://buy.polar.sh/polar_cl_4X0Wq5lnmnW8VsciCpXAgnH58wHsIqqNqk12N3EY7iP" rel="noopener">Get Monthly — $12</a>
+          <a class="btn btn-secondary btn-block" href="mailto:cuecove.studio@gmail.com?subject=DocuGrid%20Early%20Access%20Waitlist">Join waitlist — $12/mo</a>
         </div>
         <div class="plan">
           <h3>Pro Yearly</h3>
@@ -381,7 +388,7 @@
             <li>License key by email after checkout</li>
             <li>One key covers one Google account</li>
           </ul>
-          <a class="btn btn-secondary btn-block" href="https://buy.polar.sh/polar_cl_pSwVnAjCMdRUYbD0LJZbTVn1N9gy2Engo9krz38qTci" rel="noopener">Get Yearly — $59</a>
+          <a class="btn btn-secondary btn-block" href="mailto:cuecove.studio@gmail.com?subject=DocuGrid%20Early%20Access%20Waitlist">Join waitlist — $59/yr</a>
         </div>
       </div>
       <div class="plans" style="grid-template-columns:1fr; margin-top:16px">
@@ -390,10 +397,10 @@
             <h3 style="margin:0">Lifetime (Early Bird) — $99 once</h3>
             <p class="sub" style="min-height:0;margin:4px 0 0">Pay once, remove the 20-documents-per-month limit forever. Early bird — first 20 customers only.</p>
           </div>
-          <a class="btn btn-primary" href="https://buy.polar.sh/polar_cl_wC40QFkPhwmjbndVw9iicB0SZElHiafahPlcE0tQZzB" rel="noopener">Get Lifetime — $99</a>
+          <a class="btn btn-primary" href="mailto:cuecove.studio@gmail.com?subject=DocuGrid%20Early%20Access%20Waitlist">Join waitlist — $99 once</a>
         </div>
       </div>
-      <p class="fineprint">After checkout you receive a license key (starts with <code>DOCU-</code>). In DocuGrid's sidebar, open <strong>Plan &amp; license</strong>, paste the key and press <strong>Activate</strong>. Manage or cancel your subscription in the <a href="https://polar.sh/cuecove/portal" rel="noopener">Polar customer portal</a>. 14-day refund if you have not used Pro — email <a href="mailto:cuecove.studio@gmail.com">cuecove.studio@gmail.com</a>.</p>
+      <p class="fineprint">After Google approval, checkout will open and you'll receive a license key (starts with <code>DOCU-</code>). In DocuGrid's sidebar, open <strong>Plan &amp; license</strong>, paste the key and press <strong>Activate</strong>. Manage or cancel your subscription in the <a href="https://polar.sh/cuecove/portal" rel="noopener">Polar customer portal</a>. 14-day refund if you have not used Pro — email <a href="mailto:cuecove.studio@gmail.com">cuecove.studio@gmail.com</a>.</p>
     </div>
   </section>
 
